@@ -3,47 +3,47 @@
   <h1>ClipPulse</h1>
 </div>
 
-ابزار منوبار مک برای بررسی **Universal Clipboard** و جست‌وجو در تاریخچهٔ محلی کلیپ‌بورد. موتور با Rust 2024 نوشته شده و رابط از AppKit استفاده می‌کند. ClipPulse روی macOS 13 به بعد اجرا می‌شود و برای ساخت به Visual Studio نیاز ندارد.
+ClipPulse is a native macOS menu bar app for troubleshooting **Universal Clipboard** and searching your local clipboard history. The core is written in Rust 2024, and the interface uses AppKit. ClipPulse targets macOS 13 or later.
 
-## نصب و اجرا
+## Install and run
 
-۱. فایل `ClipPulse.dmg` را در Finder باز کن و **ClipPulse** را روی **Applications** بکش.
-۲. از پوشهٔ Applications، برنامهٔ **ClipPulse** را باز کن. آیکن آن در منوبار ظاهر می‌شود.
-۳. برای باز کردن تاریخچه، روی آیکن کلیک کن یا `⌘⇧V` بزن. برای خروج کامل، روی آیکن راست‌کلیک یا Control‑click کن و **Quit ClipPulse** را بزن. خروج، ضبط تاریخچه و میان‌بر سراسری را متوقف می‌کند.
+1. Build the installer using the instructions below. Open `dist/ClipPulse.dmg` in Finder and drag **ClipPulse** into **Applications**.
+2. Open **ClipPulse** from Applications. Its icon appears in the menu bar.
+3. Click the icon or press `⌘⇧V` to open history. To quit, right-click or Control-click the icon and select **Quit ClipPulse**. This stops clipboard capture and releases the global shortcut.
 
-اگر نسخهٔ قبلی از پوشهٔ پروژه باز است، قبل از اجرای نسخهٔ نصب‌شده از منوی **…** در آن نسخه **Quit ClipPulse** را بزن. اگر اجرای خودکار در ورود از نسخهٔ قبلی فعال شده، آن را یک بار در نسخهٔ نصب‌شده خاموش و دوباره روشن کن تا مسیر نسخهٔ نصب‌شده ثبت شود.
+If you're upgrading from a copy running in your project folder, quit that copy before opening the installed app. If you enabled **Launch at Login** from the old copy, toggle it off and back on in the installed app so it registers the new path.
 
-تاریخچه از تغییر بعدی کلیپ‌بورد ثبت می‌شود. اگر macOS برای خواندن کلیپ‌بورد اجازه خواست، می‌توانی آن را از تنظیمات سیستم مدیریت کنی.
+Capture starts with the next clipboard change. If macOS prompts for clipboard access, you can manage that permission in System Settings.
 
-- **Check** وضعیت Wi‑Fi، Bluetooth، Handoff، فرایندهای مرتبط، فایروال و کلیپ‌بورد محلی را بررسی می‌کند. اگر نشانه‌ای از VPN با مسیر IPv4 پیدا کند، هشدار می‌دهد.
-- **Fix Handoff** ترجیحات Handoff را فعال می‌کند و فرایندهای مرتبطِ کاربر را برای راه‌اندازی دوباره متوقف می‌کند. گزارش، وضعیت و PIDهای قبل و بعد را نشان می‌دهد.
-- **Verify** تا ۱۵ ثانیه منتظر نشانگر Universal Clipboard می‌ماند. یک کلمهٔ معمولی روی آیفون کپی کن.
-- از **…** می‌توان ضبط را موقتاً متوقف کرد، اجرای خودکار در ورود را تنظیم کرد یا به برنامه اجازهٔ الصاق خودکار داد. بدون مجوز Accessibility، انتخاب یک مورد آن را برای `⌘V` در کلیپ‌بورد قرار می‌دهد.
+- **Check** inspects Wi-Fi, Bluetooth, Handoff preferences, related processes, the firewall, and the local pasteboard. It also flags IPv4 tunnel routes that might interfere with Universal Clipboard.
+- **Fix Handoff** enables Handoff preferences and restarts the relevant user processes. The report shows what changed, including process IDs before and after the repair.
+- **Verify** waits up to 15 seconds for macOS to report a remote clipboard item. Copy a harmless word on your iPhone during the test.
+- The **…** menu lets you pause capture, launch at login, or enable automatic pasting. Without Accessibility permission, ClipPulse copies the selected item to the clipboard so you can paste it with `⌘V`.
 
-تاریخچه متن، لینک، کد، رنگ، تصویر و ارجاع به فایل را ثبت می‌کند. فیلترها و جست‌وجو در بالای فهرست‌اند. منوی راست‌کلیک تبدیل JSON، URL و Base64، حذف فاصله‌های اضافی، ویرایش پیش از الصاق، نام مستعار، و ذخیرهٔ تصویر را ارائه می‌دهد.
+History supports text, links, code, colors, images, and file references. Search and filters appear above the list. Right-click a history item to format JSON, trim whitespace, decode URLs or Base64, edit before pasting, set an alias, or save an image.
 
-| میان‌بر | کار |
+| Shortcut | Action |
 | --- | --- |
-| `⌘⇧V` | باز یا بستن پنل |
-| `↑` / `↓` | تغییر انتخاب |
-| `Enter` / `⇧Enter` | الصاق / الصاق متن ساده |
-| `⌘1` تا `⌘9` | الصاق یکی از ۹ مورد اول |
-| `⌘P` / `⌘⌫` | سنجاق کردن / حذف مورد |
-| `Tab` / `⇧Tab` | فیلتر بعدی / قبلی |
-| `Esc` | بستن پنل |
+| `⌘⇧V` | Toggle the history panel |
+| `↑` / `↓` | Move the selection |
+| `Enter` / `⇧Enter` | Paste / paste as plain text |
+| `⌘1` through `⌘9` | Paste one of the first nine items |
+| `⌘P` / `⌘⌫` | Toggle pin / delete the selected item |
+| `Tab` / `⇧Tab` | Select the next / previous filter |
+| `Esc` | Close the panel |
 
-## پیش‌نمایش
+## Preview
 
-پنل به‌صورت خودکار از ظاهر روشن یا تیرهٔ macOS پیروی می‌کند. تصاویر زیر با تاریخچهٔ نمونه ساخته شده‌اند.
+The panel follows the macOS light or dark appearance. These screenshots use sample clipboard items.
 
 <p align="center">
   <img src="docs/images/panel-light.png" width="350" alt="ClipPulse in light appearance">
   <img src="docs/images/panel-dark.png" width="350" alt="ClipPulse in dark appearance">
 </p>
 
-## از ترمینال
+## Command line
 
-برای نسخهٔ نصب‌شده، این فرمان‌ها را در ترمینال اجرا کن:
+For a copy installed in Applications, run:
 
 ```sh
 CLI=/Applications/ClipPulse.app/Contents/MacOS/clippulse
@@ -54,11 +54,11 @@ CLI=/Applications/ClipPulse.app/Contents/MacOS/clippulse
 "$CLI" history config
 ```
 
-`"$CLI" --help` فرمان‌ها را نمایش می‌دهد. `watch` زمانی کاربرد دارد که ضبط را از ترمینال اجرا می‌کنی. `fix --deep` مجوز مدیر می‌خواهد و ممکن است Wi‑Fi و بلوتوث را موقتاً قطع کند.
+Run `"$CLI" --help` for the full command list. Use `watch` to capture clipboard history from Terminal. `fix --deep` requires administrator privileges and may briefly interrupt Wi-Fi and Bluetooth.
 
-## ساخت و آزمون
+## Build and test
 
-به Rust stable با پشتیبانی از Edition 2024 و ابزار خط فرمان اپل نیاز داری. اگر `xcrun` SDK مک را پیدا نکرد، در ترمینال `xcode-select --install` را اجرا کن.
+Install stable Rust with Edition 2024 support and the Apple command-line tools. If `xcrun` cannot find the macOS SDK, run `xcode-select --install`.
 
 ```sh
 cargo fmt --check
@@ -67,31 +67,31 @@ cargo test --locked --offline
 ./scripts/package.sh
 ```
 
-اسکریپت بسته‌بندی `dist/ClipPulse.app` را برای معماری مک فعلی می‌سازد و امضای محلی را بررسی می‌کند. برای بستهٔ Apple Silicon و Intel، هر دو target را نصب کن و `./scripts/package.sh universal` را اجرا کن:
+The packaging script builds `dist/ClipPulse.app` for your Mac's architecture and verifies its local code signature. To build an app for both Apple Silicon and Intel, install both targets and select the Universal option:
 
 ```sh
 rustup target add aarch64-apple-darwin x86_64-apple-darwin
 ./scripts/package.sh universal
 ```
 
-برای ساخت بستهٔ نصب `dist/ClipPulse.dmg`، `./scripts/package-dmg.sh` را اجرا کن. برای بستهٔ نصب Universal، همان اسکریپت را با آرگومان `universal` اجرا کن. بستهٔ محلی برای نصب روی مک ساخته می‌شود و گواهی توزیع Apple Developer ID ندارد.
+Run `./scripts/package-dmg.sh` to build `dist/ClipPulse.dmg`, or use `./scripts/package-dmg.sh universal` for both architectures. These packages use an ad hoc signature and are intended for local use.
 
-برای بازتولید لوگو و آیکن Finder از منبع برداری Swift، `./scripts/make-icon.sh` را اجرا کن.
+Run `./scripts/make-icon.sh` to regenerate the logo and Finder icon from the Swift drawing source.
 
-| مسیر | محتوا |
+| Path | Contents |
 | --- | --- |
-| `src/` | CLI، تشخیص و تعمیر Handoff، جست‌وجو و ذخیرهٔ SQLite |
-| `native/` | رابط AppKit، NSPasteboard و یکپارچگی با macOS |
-| `assets/` | لوگوی PNG و آیکن ICNS |
-| `scripts/` | تولید آیکن و بسته‌بندی برنامه |
-| `.github/workflows/` | آزمون دو معماری و ساخت بستهٔ Universal |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | شیوهٔ توسعه و بازبینی |
-| [ROADMAP.md](docs/ROADMAP.md) | فهرست فیچرهای پیشنهادی به ترتیب اولویت |
+| `src/` | CLI, Handoff diagnostics and repair, search, and SQLite storage |
+| `native/` | AppKit interface, NSPasteboard integration, and macOS APIs |
+| `assets/` | PNG logo and Finder icon |
+| `scripts/` | Icon generation and app packaging |
+| `.github/workflows/` | Apple Silicon and Intel checks and Universal packaging |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Development and review guide |
+| [Roadmap](docs/ROADMAP.md) | Proposed features and priorities |
 
-## حریم خصوصی و محدودیت‌ها
+## Privacy and limitations
 
-داده‌ها در `~/Library/Application Support/ClipPulse` ذخیره می‌شوند. فایل SQLite و PNGها مجوز `0600` و پوشه‌ها مجوز `0700` دارند. مقدار پیش‌فرض ۵۰۰ آیتم و ۳۰ روز سابقهٔ سنجاق‌نشده است. با `history config retention-days 0` انقضا را غیرفعال کن یا از `history config max-items 250` برای تغییر سقف استفاده کن.
+ClipPulse stores data in `~/Library/Application Support/ClipPulse`. The SQLite database and PNG files use `0600` permissions. The directories use `0700`. By default, ClipPulse keeps up to 500 items and expires unpinned items after 30 days. Run `history config retention-days 0` to turn off expiration or `history config max-items 250` to change the item limit.
 
-ClipPulse نشانگرهای محرمانهٔ کلیپ‌بورد و شناسهٔ برنامهٔ جلویی را قبل از خواندن داده بررسی می‌کند. کپی حساس بدون نشانگر ممکن است قابل تشخیص نباشد. برای چنین مواردی، پیش از کپی از Pause استفاده کن. در اجرای ترمینالی، شناسه‌های اضافی را می‌توان با `CLIPPULSE_EXCLUDE` و جداکنندهٔ ویرگول تعریف کرد.
+ClipPulse checks clipboard privacy markers and the frontmost app's identifier before reading content. It may miss sensitive copies that carry no marker. Use **Pause** before copying sensitive content. When launching from Terminal, you can provide additional excluded bundle identifiers as a comma-separated list in `CLIPPULSE_EXCLUDE`.
 
-تشخیص VPN بر اساس نشانه‌های مسیر IPv4 است. نشانگر Remote گزارش macOS از کلیپ‌بورد راه دور را تأیید می‌کند. برای تأیید عملی انتقال، متن را در مک Paste کن.
+VPN diagnostics look for IPv4 tunnel indicators. ClipPulse uses the remote clipboard marker reported by macOS, which can come from more than one type of Apple device. To confirm a transfer from your iPhone, paste the copied word on your Mac.

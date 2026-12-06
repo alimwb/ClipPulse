@@ -1,17 +1,17 @@
-# فیچرهای پیشنهادی ClipPulse
+# ClipPulse roadmap
 
-این موارد پیشنهاد توسعه‌اند. اولویت از قابلیت‌هایی شروع می‌شود که استفادهٔ روزانه و کنترل تاریخچه را بهتر می‌کنند.
+These proposals start with features that improve day-to-day use and give people more control over their clipboard history.
 
-| اولویت | فیچر پیشنهادی | معیار آماده بودن |
+| Priority | Feature | Done when |
 | --- | --- | --- |
-| نزدیک | پنجرهٔ Settings | تغییر میان‌بر، سقف و مدت نگه‌داری و فهرست برنامه‌های مستثنا از خود رابط ممکن باشد. |
-| نزدیک | راهنمای راه‌اندازی و وضعیت مجوزها | کاربر وضعیت خواندن کلیپ‌بورد و Accessibility را ببیند و با یک نمونهٔ بی‌خطر Capture و Paste را آزمایش کند. |
-| نزدیک | پاک‌سازی قابل کنترل تاریخچه | حذف موارد سنجاق‌نشده با تأیید انجام شود و PNGهای مربوط هم حذف شوند. |
-| بعدی | پیش‌نمایش کامل مورد انتخاب‌شده | متن چندخطی، لینک، فایل و تصویر را بتوان پیش از الصاق دید و میان‌بُرهای اصلی حفظ شوند. |
-| بعدی | دسته‌بندی Snippetها | موردهای سنجاق‌شده پوشه یا تگ داشته باشند و با تگ یا نام مستعار جست‌وجو شوند. |
-| بعدی | گزارش قابل اشتراک Doctor | خروجی Markdown یا JSON علت احتمالی و قدم بعدی را نشان بدهد و محتوای کلیپ‌بورد و اطلاعات شناسایی شبکه را کنار بگذارد. |
-| بعدی | مقایسهٔ وضعیت Handoff و VPN | Snapshot قبل و بعد با زمان و تفاوت رابط‌ها نمایش داده شود تا کاربر اثر توقف یا تغییر VPN را بسنجد. |
-| اکتشافی | محافظت اختیاری از تاریخچه با Keychain | متن و تصاویر با کلید محلی رمز شوند و مهاجرت یا حذف پایگاه دادهٔ قبلی با انتخاب روشن کاربر انجام شود. |
-| اکتشافی | رابط فارسی و راست‌به‌چپ | همهٔ متن‌ها قابل ترجمه باشند و مسیرها و میان‌برهای چپ‌به‌راست درست نمایش داده شوند. |
+| Near term | Settings window | Users can change the global shortcut, item limit, retention period, and excluded apps from the UI. |
+| Near term | Setup and permissions guide | Users can see clipboard and Accessibility permission status and test capture and paste with harmless sample data. |
+| Near term | Clear unpinned history | Users can confirm removal of all unpinned entries, including their associated PNG files. |
+| Next | Full preview for the selected item | Users can inspect multiline text, links, files, and images before pasting and still use the existing shortcuts. |
+| Next | Snippet organization | Users can categorize pinned items with folders or tags and find them by tag or alias. |
+| Next | Shareable diagnostics | Markdown or JSON reports include likely causes and next steps, with clipboard content and identifying network details omitted. |
+| Next | Compare Handoff and VPN status | Timestamped snapshots show what changed after pausing or reconfiguring a VPN. |
+| Explore | Optional Keychain protection for history | Users can encrypt text and images with a local key and choose how to handle their existing database. |
+| Explore | Persian and right-to-left interface | All UI strings are translatable, and left-to-right paths and shortcuts render correctly in a right-to-left layout. |
 
-شروع پیشنهادی: **Settings** و **وضعیت مجوزها**. این دو قابلیت، کنترل‌هایی را که برای استفادهٔ روزانه لازم‌اند از ترمینال به خود برنامه می‌آورند.
+Start with **Settings** and the **permissions guide** so people can manage daily controls and verify clipboard access in the app.

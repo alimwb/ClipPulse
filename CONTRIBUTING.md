@@ -1,6 +1,6 @@
-# توسعهٔ ClipPulse
+# Contributing to ClipPulse
 
-برای هر تغییر روی یک شاخهٔ کوتاه با نامی مثل `feature/settings` یا `fix/search-focus` کار کن. در کامیت، نتیجهٔ قابل مشاهده را بنویس. نمونه: `Improve history keyboard focus`.
+Use a short branch name such as `feature/settings` or `fix/search-focus`. Describe the observable change in the commit message, for example `Improve history keyboard focus`.
 
 ```sh
 git switch -c feature/settings
@@ -11,9 +11,9 @@ cargo test --locked --offline
 git diff --check
 ```
 
-- منطق تشخیص، CLI و تاریخچه را در Rust نگه دار و فراخوانی‌های AppKit را در `native/` قرار بده.
-- هنگام تغییر رابط، پنل را در ظاهر روشن و تیره بررسی کن. جست‌وجو، حالت خالی، فیلتر، حرکت با کلیدهای جهت، و بسته شدن با Esc را هم امتحان کن.
-- برای تست کلیپ‌بورد از دادهٔ ساختگی استفاده کن. اگر تغییری به تعمیر مربوط است، ابتدا `fix --dry-run` را بررسی کن.
-- برای گزارش باگ، نسخهٔ macOS، معماری مک، رفتار مورد انتظار و قدم‌های تکرار را بنویس. یک گزارش نمونه جایگزین تاریخچهٔ شخصی کلیپ‌بورد یا فایل پایگاه داده است.
+- Keep diagnostics, CLI behavior, and history logic in Rust. Put AppKit integration in `native/`.
+- Check UI changes in both light and dark appearance. Try search, empty states, filters, arrow-key navigation, and closing with Esc.
+- Use sample clipboard data when testing. For repair changes, inspect `fix --dry-run` before running a repair.
+- When reporting a bug, include the macOS version, Mac architecture, expected behavior, and steps to reproduce it. Use sample data in screenshots, clipboard history, and logs.
 
-ابزار `./scripts/package.sh universal` هر دو معماری را در یک بسته می‌سازد. Workflow بسته‌بندی خروجی DMG و ZIP را به‌عنوان artifact اجرا نگه می‌دارد. مسیر خروجی محلی `dist/` و فایل‌های ساخت `target/` هستند.
+Run `./scripts/package.sh universal` to build an app for Apple Silicon and Intel. The packaging workflow saves the DMG and ZIP as GitHub Actions artifacts. Local packages go in `dist/`, and Cargo build files go in `target/`.
