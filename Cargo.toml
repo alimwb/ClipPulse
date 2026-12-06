@@ -1,0 +1,9 @@
+[package]
+name = "clippulse"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[profile.release]
+lto = true
+strip = true
