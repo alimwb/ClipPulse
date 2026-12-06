@@ -198,7 +198,8 @@ static OSStatus CPGlobalKey(EventHandlerCallRef next, EventRef event, void *data
     self.watchQueue = dispatch_queue_create("com.clippulse.watch", DISPATCH_QUEUE_SERIAL);
     self.status = [NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
     self.status.button.target = self;
-    self.status.button.action = @selector(toggle:);
+    self.status.button.action = @selector(statusButtonPressed:);
+    [self.status.button sendActionOn:NSEventMaskLeftMouseUp | NSEventMaskRightMouseUp];
     self.status.button.toolTip = @"ClipPulse";
     self.status.button.accessibilityLabel = @"ClipPulse";
     [self updateIcon];
@@ -465,9 +466,37 @@ static OSStatus CPGlobalKey(EventHandlerCallRef next, EventRef event, void *data
     });
 }
 
+- (void)statusButtonPressed:(NSStatusBarButton *)button {
+    NSEvent *event = NSApp.currentEvent;
+    BOOL secondary = event.type == NSEventTypeRightMouseUp ||
+        (event.type == NSEventTypeLeftMouseUp && (event.modifierFlags & NSEventModifierFlagControl) != 0);
+    if (!secondary) {
+        [self toggle:button];
+        return;
+    }
+    NSMenu *menu = [self statusContextMenu];
+    NSRect bounds = button.bounds;
+    NSPoint below = NSMakePoint(NSMinX(bounds), button.isFlipped ? NSMaxY(bounds) : NSMinY(bounds));
+    [menu popUpMenuPositioningItem:nil atLocation:below inView:button];
+}
+
+- (NSMenu *)statusContextMenu {
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:@"ClipPulse"];
+    NSMenuItem *history = [menu addItemWithTitle:@"Open History" action:@selector(showHistory:) keyEquivalent:@""];
+    history.target = self;
+    [menu addItem:NSMenuItem.separatorItem];
+    NSMenuItem *quit = [menu addItemWithTitle:@"Quit ClipPulse" action:@selector(quit:) keyEquivalent:@"q"];
+    quit.target = self;
+    return menu;
+}
+
 - (void)toggle:(id)sender {
-    (void)sender;
     if (self.panel.visible && self.panel.keyWindow) { [self.panel orderOut:nil]; return; }
+    [self showHistory:sender];
+}
+
+- (void)showHistory:(id)sender {
+    (void)sender;
     NSRunningApplication *front = NSWorkspace.sharedWorkspace.frontmostApplication;
     if (front && front.processIdentifier != NSProcessInfo.processInfo.processIdentifier) self.previous = front;
     NSWindow *statusWindow = self.status.button.window;
