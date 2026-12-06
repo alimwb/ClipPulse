@@ -1,41 +1,55 @@
-name: Package macOS release
+name: Release macOS
+
 on:
   push:
-    tags: ['v*']
-    branches: ['main']
-    paths: ['docs/releases/v*.md']
+    tags:
+      - "v*"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: macos-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   package:
+    name: Build Universal macOS App (arm64 + x86_64)
     runs-on: macos-15
     outputs:
       release_tag: ${{ steps.version.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Read and verify the release version
+
+      - name: Verify app version matches Info.plist, Cargo.toml, and tag
         id: version
         env:
           REF_NAME: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
         run: |
-          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
-          if ! printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-              echo "Invalid release version: $version" >&2
-              exit 1
+          plist_ver=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
+          cargo_ver=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          if ! printf '%s\n' "$plist_ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Invalid Info.plist version: $plist_ver" >&2
+            exit 1
           fi
-          if [ "$REF_TYPE" = tag ] && [ "$REF_NAME" != "v$version" ]; then
-              echo "The tag must match the app version: v$version" >&2
-              exit 1
+          if [ "$plist_ver" != "$cargo_ver" ]; then
+            echo "Version mismatch: Info.plist=$plist_ver vs Cargo.toml=$cargo_ver" >&2
+            exit 1
           fi
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
-      - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
-      - name: Build and verify the Universal app
+          if [ "$REF_TYPE" = "tag" ] && [ "$REF_NAME" != "v$plist_ver" ]; then
+            echo "Tag ($REF_NAME) must match app version (v$plist_ver)" >&2
+            exit 1
+          fi
+          echo "tag=v$plist_ver" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust Universal targets
+        run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Build and verify Universal macOS DMG & ZIP
         run: |
           export RUSTUP_TOOLCHAIN=stable
           ./scripts/package-dmg.sh universal
@@ -45,7 +59,9 @@ jobs:
           ditto -c -k --keepParent dist/ClipPulse.app dist/ClipPulse-universal.zip
           cd dist
           shasum -a 256 ClipPulse-universal.dmg ClipPulse-universal.zip > SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ClipPulse-universal
           if-no-files-found: error
@@ -53,60 +69,67 @@ jobs:
             dist/ClipPulse-universal.dmg
             dist/ClipPulse-universal.zip
             dist/SHA256SUMS.txt
-  draft_release:
-    if: github.event_name == 'push'
+
+  publish_release:
+    name: Publish GitHub Release
+    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
     needs: package
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+
+      - name: Download packaged macOS artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ClipPulse-universal
           path: release-assets
-      - name: Verify the release assets
+
+      - name: Verify SHA-256 checksums
         working-directory: release-assets
         run: sha256sum --check SHA256SUMS.txt
-      - name: Create or refresh the draft release
+
+      - name: Create or publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ needs.package.outputs.release_tag }}
-          REF_TYPE: ${{ github.ref_type }}
         run: |
+          set -euo pipefail
           assets=(
             release-assets/ClipPulse-universal.dmg
             release-assets/ClipPulse-universal.zip
             release-assets/SHA256SUMS.txt
           )
-          existing=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isDraft)
-          draft=$(jq -r --arg tag "$TAG_NAME" '.[] | select(.tagName == $tag) | .isDraft' <<< "$existing")
-          if [ "$REF_TYPE" = tag ]; then
-            target=(--verify-tag)
-          else
-            target=(--target "$GITHUB_SHA")
+
+          release_notes="docs/releases/$TAG_NAME.md"
+          if [ ! -f "$release_notes" ]; then
+            release_notes="$RUNNER_TEMP/clippulse-release.md"
+            printf '%s\n' \
+              "## Downloads" \
+              "" \
+              "The Universal disk image and ZIP support Apple Silicon (M1–M4) and Intel Macs running macOS 13 or later." \
+              "Open \`ClipPulse-universal.dmg\` and drag **ClipPulse** into **Applications**." \
+              "" \
+              "> Note: The app uses an ad-hoc signature and is not notarized by Apple. On first launch, run \`xattr -dr com.apple.quarantine /Applications/ClipPulse.app\` if Gatekeeper blocks it." \
+              > "$release_notes"
           fi
-          if [ "$draft" = false ]; then
-            echo "The release for $TAG_NAME is already published."
-          elif [ "$draft" = true ]; then
-            if [ "$REF_TYPE" = branch ]; then
-              gh release edit "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
-            fi
+
+          existing_json=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft)
+          match=$(jq -r --arg tag "$TAG_NAME" '.[] | select(.tagName == $tag) | .isDraft' <<< "$existing_json" | head -n 1)
+
+          if [ "$match" = "true" ]; then
+            echo "Replacing stale draft release $TAG_NAME with published release..."
+            gh release delete "$TAG_NAME" --yes --repo "$GITHUB_REPOSITORY"
+            gh release create "$TAG_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --title "ClipPulse $TAG_NAME" --notes-file "$release_notes"
+          elif [ "$match" = "false" ]; then
+            echo "Updating assets on existing published release $TAG_NAME..."
             gh release upload "$TAG_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            release_notes="docs/releases/$TAG_NAME.md"
-            if [ ! -f "$release_notes" ]; then
-              release_notes="$RUNNER_TEMP/clippulse-release.md"
-              cat > "$release_notes" <<'NOTES'
-          ## Downloads
-
-          The Universal disk image and ZIP support Apple Silicon and Intel Macs running macOS 13 or later. Open the disk image and drag ClipPulse into Applications.
-
-          This is a developer preview. The app uses an ad hoc signature and has not been notarized by Apple. Gatekeeper may block the downloaded build.
-          NOTES
-            fi
+            echo "Creating published release $TAG_NAME..."
             gh release create "$TAG_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
-              "${target[@]}" --draft --prerelease --notes-file "$release_notes" --title "ClipPulse $TAG_NAME"
+              --verify-tag --title "ClipPulse $TAG_NAME" --notes-file "$release_notes"
           fi
