@@ -16,4 +16,4 @@ git diff --check
 - Use sample clipboard data when testing. For repair changes, inspect `fix --dry-run` before running a repair.
 - When reporting a bug, include the macOS version, Mac architecture, expected behavior, and steps to reproduce it. Use sample data in screenshots, clipboard history, and logs.
 
-Run `./scripts/package.sh universal` to build an app for Apple Silicon and Intel. The packaging workflow saves the DMG and ZIP as GitHub Actions artifacts. Local packages go in `dist/`, and Cargo build files go in `target/`.
+Run `./scripts/package.sh universal` to build an app for Apple Silicon and Intel. The packaging workflow saves the DMG, ZIP, and checksums as GitHub Actions artifacts. Pushing a version tag that matches the app version also attaches those files to a draft GitHub Release. Review the draft, signing status, and downloads before publishing. Local packages go in `dist/`, and Cargo build files go in `target/`.

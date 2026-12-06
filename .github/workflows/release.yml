@@ -5,17 +5,89 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: macos-release-${{ github.ref }}
 jobs:
   package:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check release version
+        if: github.ref_type == 'tag'
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
+          if [ "$TAG_NAME" != "v$version" ]; then
+              echo "The tag must match the app version: v$version" >&2
+              exit 1
+          fi
       - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
-      - run: ./scripts/package-dmg.sh universal
-      - run: ditto -c -k --keepParent dist/ClipPulse.app dist/ClipPulse-universal.zip
+      - name: Build and verify the Universal app
+        run: |
+          export RUSTUP_TOOLCHAIN=stable
+          ./scripts/package-dmg.sh universal
+          lipo -verify_arch arm64 x86_64 dist/ClipPulse.app/Contents/MacOS/clippulse
+          codesign --verify --strict dist/ClipPulse.app
+          mv dist/ClipPulse.dmg dist/ClipPulse-universal.dmg
+          ditto -c -k --keepParent dist/ClipPulse.app dist/ClipPulse-universal.zip
+          cd dist
+          shasum -a 256 ClipPulse-universal.dmg ClipPulse-universal.zip > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ClipPulse-universal
+          if-no-files-found: error
           path: |
-            dist/ClipPulse.dmg
+            dist/ClipPulse-universal.dmg
             dist/ClipPulse-universal.zip
+            dist/SHA256SUMS.txt
+  draft_release:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ClipPulse-universal
+          path: release-assets
+      - name: Verify the release assets
+        working-directory: release-assets
+        run: sha256sum --check SHA256SUMS.txt
+      - name: Create or refresh the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          assets=(
+            release-assets/ClipPulse-universal.dmg
+            release-assets/ClipPulse-universal.zip
+            release-assets/SHA256SUMS.txt
+          )
+          existing=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isDraft)
+          draft=$(jq -r --arg tag "$TAG_NAME" '.[] | select(.tagName == $tag) | .isDraft' <<< "$existing")
+          if [ "$draft" = false ]; then
+            echo "The release for $TAG_NAME is already published."
+          elif [ "$draft" = true ]; then
+            gh release upload "$TAG_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            release_notes="docs/releases/$TAG_NAME.md"
+            if [ ! -f "$release_notes" ]; then
+              release_notes="$RUNNER_TEMP/clippulse-release.md"
+              cat > "$release_notes" <<'NOTES'
+          ## Downloads
+
+          The Universal disk image and ZIP support Apple Silicon and Intel Macs running macOS 13 or later. Open the disk image and drag ClipPulse into Applications.
+
+          This is a developer preview. The app uses an ad hoc signature and has not been notarized by Apple. Gatekeeper may block the downloaded build.
+          NOTES
+            fi
+            gh release create "$TAG_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --draft --prerelease --notes-file "$release_notes" --title "ClipPulse $TAG_NAME"
+          fi

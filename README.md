@@ -7,7 +7,9 @@ ClipPulse is a native macOS menu bar app for troubleshooting **Universal Clipboa
 
 ## Install and run
 
-1. Build the installer using the instructions below. Open `dist/ClipPulse.dmg` in Finder and drag **ClipPulse** into **Applications**.
+Published installers appear under [GitHub Releases](https://github.com/alimwb/ClipPulse/releases). To build the installer from source, follow the instructions in [Build and test](#build-and-test).
+
+1. Open the downloaded DMG or `dist/ClipPulse.dmg` in Finder and drag **ClipPulse** into **Applications**.
 2. Open **ClipPulse** from Applications. Its icon appears in the menu bar.
 3. Click the icon or press `⌘⇧V` to open history. To quit, right-click or Control-click the icon and select **Quit ClipPulse**. This stops clipboard capture and releases the global shortcut.
 
